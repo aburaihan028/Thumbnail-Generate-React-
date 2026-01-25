@@ -1,28 +1,60 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import {
   colorSchemes,
+  dummyThumbnails,
   type AspectRatio,
   type IThumbnail,
   type ThumbnailStyle,
 } from "../assets/assets";
 import SoftBackdrop from "../components/SoftBackdrop";
 import AspectRatioSelector from "../components/AspectRatioSelector";
+import StyleSelector from "../components/StyleSelector";
+import ColorSchemeSelector from "../components/ColorSchemeSelector";
+import PreviewPanel from "../components/PreviewPanel";
 
 const Generate = () => {
   const { id } = useParams();
   const [title, setTitle] = useState("");
-  const [thumbnail, setThumbnail] = useState<IThumbnail | null>(null);
-  const [additionalDetails, setAdditionalDetails] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [ratio, setRatio] = useState<AspectRatio>("16:9");
-  const [colorSchemeId, setColorSchemeId] = useState<String>(
-    colorSchemes[0].id
-  );
-  const [style, setStyle] = useState<ThumbnailStyle>("Bold & Graphic");
 
+  const [thumbnail, setThumbnail] = useState<IThumbnail | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const [additionalDetails, setAdditionalDetails] = useState("");
+  const [ratio, setRatio] = useState<AspectRatio>("16:9");
+  const [colorSchemeId, setColorSchemeId] = useState<string>(
+    colorSchemes[0].id,
+  );
+
+  const [style, setStyle] = useState<ThumbnailStyle>("Bold & Graphic");
   const [styleDropdownOpen, setStyleDropdownOpen] = useState(false);
 
+  // handle Generate function
+  const handleGenerate = async () => {};
+
+  const fetchThumbanil = async () => {
+    if (id) {
+      const thumbnail: any = dummyThumbnails.find(
+        (thumbnail) => thumbnail._id === id,
+      );
+
+      if (!thumbnail) return;
+
+      setThumbnail(thumbnail);
+      setAdditionalDetails(thumbnail.user_prompt);
+      setTitle(thumbnail.title);
+      setColorSchemeId(thumbnail.color_scheme);
+      setRatio(thumbnail.aspect_ratio);
+      setStyle(thumbnail.style);
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (id) {
+      fetchThumbanil();
+    }
+  }, [id]);
   return (
     <>
       <SoftBackdrop />
@@ -63,7 +95,17 @@ const Generate = () => {
                   {/* AspectRatioSelector */}
                   <AspectRatioSelector value={ratio} onChange={setRatio} />
                   {/* StyleSelector */}
+                  <StyleSelector
+                    value={style}
+                    onChange={setStyle}
+                    isOpen={styleDropdownOpen}
+                    setIsOpen={setStyleDropdownOpen}
+                  />
                   {/* ColorSchemeSelector*/}
+                  <ColorSchemeSelector
+                    value={colorSchemeId}
+                    onChange={setColorSchemeId}
+                  />
                   {/* Details */}
                   <div className="space-y-2">
                     <label htmlFor="" className="block text-sm font-medium">
@@ -82,13 +124,26 @@ const Generate = () => {
                 </div>
                 {/* BUTTON */}
                 {!id && (
-                  <button className="text-[15px] w-full py-3.5 rounded-xl font-medium bg-linear-to-b from-pink-500 to-pink-600 hover:from-pink-700 disabled:cursor-not-allowed transition-colors">
+                  <button
+                    onClick={handleGenerate}
+                    className="text-[15px] w-full py-3.5 rounded-xl font-medium bg-linear-to-b from-pink-500 to-pink-600 hover:from-pink-700 disabled:cursor-not-allowed transition-colors"
+                  >
                     {loading ? "Generating..." : "Generate Thumbnail"}
                   </button>
                 )}
               </div>
             </div>
             {/* RIGHT PANEL */}
+            <div className="p-6 rounded-2xl bg-white/8 border border-white/10 shadow-xl">
+              <h2 className="text-lg font-semibold text-zinc-100 mb-4">
+                Preview
+              </h2>
+              <PreviewPanel
+                thumbnail={thumbnail}
+                isLoading={loading}
+                aspectRatio={ratio}
+              />
+            </div>
           </div>
         </main>
       </div>
